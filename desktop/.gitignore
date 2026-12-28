@@ -1,0 +1,6 @@
+go/
+deps/
+cache/
+sdk.zip
+release/
+*.zip
