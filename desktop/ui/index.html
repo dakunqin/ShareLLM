@@ -1,0 +1,24 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><link rel="stylesheet" href="/style.css"><style>
+body{background:#f1f5f4;font:14px/1.55 "Segoe UI","Microsoft YaHei UI",sans-serif;color:#1c3438}main{max-width:1100px;margin:auto;padding:24px 36px}section{background:white;border:1px solid #dce5e3;border-radius:16px;padding:21px 23px}button,input,select{border:1px solid #d6dfdd;padding:9px 12px;border-radius:9px;min-width:0;background:white}button{cursor:pointer;white-space:nowrap;font-weight:600}button:hover{filter:brightness(.96)}button:disabled{opacity:.48;cursor:default}input,select{width:100%}label{display:block;color:#546c6d;margin:13px 0 5px;font-size:13px}h2{font-size:17px;font-weight:650}.action{background:#086a5c;color:white;border:none;padding:11px 20px}.row{display:flex;align-items:center;gap:9px}.hint{font-size:13px;color:#627979} [v-cloak]{display:none}
+</style></head><body><main id="app" v-cloak>
+<header class="flex items-center justify-between mb-6"><div class="row"><svg width="36" height="36" viewBox="0 0 36 36"><rect width="36" height="36" rx="11" fill="#086a5c"/><path d="M10 19L24 11M10 19L24 26" stroke="white" stroke-width="2"/><g fill="white"><circle cx="10" cy="19" r="4"/><circle cx="24" cy="11" r="4"/><circle cx="24" cy="26" r="4"/></g></svg><strong class="text-xl tracking-tight">ShareLLM</strong><span class="hint ml-2">私密分享</span></div>
+<span class="rounded-full px-4 py-1.5 font-medium" :class="ready?'bg-emerald-100 text-emerald-800':'bg-slate-200 text-slate-600'">●　{{s.Status}}</span></header>
+<div class="grid grid-cols-2 gap-5">
+<section class="flex flex-col"><div class="flex justify-between items-center"><h2>节点设置</h2><span class="hint">Ollama · {{models.length}} 个模型</span></div>
+<fieldset :disabled="active||busy">
+<label>本地模型</label><div class="row"><select v-model="model"><option value="" disabled>{{loading?'读取中…':'请选择模型'}}</option><option v-for="m in models">{{m}}</option></select><button @click="refresh" :disabled="loading">刷新</button></div>
+<label>访问范围</label><div class="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-xl"><button v-for="(title,k) in modes" :style="mode===k?'color:#086a5c;box-shadow:0 1px 4px #20353022':'background:transparent;color:#637476'" style="border:none;padding:7px" @click="mode=k">{{title}}</button></div>
+<div v-if="mode==='lan'"><label>局域网地址</label><select v-model="ip"><option v-for="x in ips">{{x}}</option></select></div>
+<div v-if="mode==='remote'" class="row mt-3"><input v-model.trim="url" placeholder="https://网关域名"><input type="password" v-model.trim="token" placeholder="节点令牌"></div>
+</fieldset>
+<p class="hint my-3">{{hints[mode]}}</p>
+<button class="action w-full mt-auto" :style="active?'background:#9d4237':''" :disabled="busy||(!active&&!model)" @click="toggle">{{active?'停止分享':busy?'正在启动…':'开始分享'}}</button></section>
+<section><div class="flex justify-between items-center"><h2>连接信息</h2><span class="hint">OpenAI 兼容</span></div>
+<div v-for="(title,k) in fields"><label>{{title}}</label><div class="row"><input class="font-mono text-sm" readonly :type="k==='Key'?'password':'text'" :value="ready?s[k]:''" placeholder="分享后生成"><button :disabled="!ready" @click="copy(k)">{{copied===k?'已复制':'复制'}}</button></div></div>
+<p class="hint mt-3">仅发送给可信的人。停止分享或退出应用后，密钥失效。</p></section></div>
+<p v-if="error" class="text-red-800 mt-3 break-all">{{error}}</p>
+<section class="mt-5"><div class="flex justify-between items-center"><h2>测试对话</h2><span class="hint">通过网关发送 · 单轮</span></div>
+<div class="my-3 rounded-xl bg-slate-50 px-4 py-3 h-24 overflow-auto whitespace-pre-wrap break-words" ref="output" :class="answer?'':'hint'">{{answer||(sending?'正在等待模型响应…':ready?'输入消息，验证模型是否可以正常回复。':'开始分享后，可在这里测试连接。')}}</div>
+<form class="row" @submit.prevent="test"><input v-model.trim="prompt" :disabled="sending" placeholder="输入一条测试消息"><button class="action" :disabled="!sending&&(!ready||!prompt)">{{sending?'停止':'发送'}}</button></form></section>
+<footer class="flex justify-between mt-4 hint"><span>ShareLLM　/　v0.1</span><span>单节点最多 2 个并发请求</span></footer>
+</main><script src="/app.js"></script></body></html>
